@@ -1,0 +1,694 @@
+{
+  "name": "AI-Powered Talent Scout (HR Automation)",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -688,
+        240
+      ],
+      "id": "1965a4f1-d549-4bde-8a1a-6dd990f1cc9e",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "51622ae6-908e-4234-8bf3-9f07ab00dd4c",
+              "name": "Status",
+              "value": "Not Shortlisted or Skills Mismatch",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        912,
+        800
+      ],
+      "id": "cc94c5b0-4abb-48ab-a49a-4fc8f82eaf81",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -416,
+        240
+      ],
+      "id": "8a378449-c130-4f09-80e8-7f6edcf77081",
+      "name": "Wait",
+      "webhookId": "8e208e0e-7c60-472a-8767-8b98df931d47"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are an HR AI. Extract Skills, Experience Years, and Degree from the text. Return only JSON.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Candidate: I am a Software Engineer with 3 years of experience in Python and AI. I have a BS in CS.\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -128,
+        240
+      ],
+      "id": "d904a919-2752-44f8-aa48-7c5cdf1cb678",
+      "name": "Job_Market_Data_Source",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "NAbpadnHJTYP07St",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const candidates = [\n  { name: \"Irtiza Arif\", skills: \"Python, AI, LangChain\", experience: \"3 Years\", degree: \"BS in CS\", email: \"irtiza@example.com\" },\n  { name: \"Sarah Ahmed\", skills: \"Machine Learning, SQL, Python\", experience: \"4 Years\", degree: \"MS in Data Science\", email: \"sarah.a@example.com\" },\n  { name: \"Zain Malik\", skills: \"HTML, CSS, Basic JS\", experience: \"1 Year\", degree: \"BS in IT\", email: \"zain.m@example.com\" },\n  { name: \"Hamza Ali\", skills: \"Java, Spring Boot, AWS\", experience: \"6 Years\", degree: \"BS in Software Engineering\", email: \"hamza.ali@example.com\" },\n  { name: \"Ayesha Khan\", skills: \"Microsoft Office, HR Admin\", experience: \"2 Years\", degree: \"BBA\", email: \"ayesha.k@example.com\" },\n  { name: \"Bilal Sheikh\", skills: \"React, Node.js, MongoDB\", experience: \"3 Years\", degree: \"BS in CS\", email: \"bilal.s@example.com\" },\n\n  { name: \"Usman Ghani\", skills: \"Deep Learning, PyTorch, C++\", experience: \"4 Years\", degree: \"MS in AI\", email: \"usman.g@example.com\" },\n  { name: \"Hina Batool\", skills: \"Figma, UI/UX Design\", experience: \"2 Years\", degree: \"Bachelors in Design\", email: \"hina.b@example.com\" },\n  { name: \"Muneeb Khan\", skills: \"PHP, Laravel, MySQL\", experience: \"7 Years\", degree: \"BS in CS\", email: \"muneeb.k@example.com\" },\n\n  { name: \"Fahad Mustafa\", skills: \"Game Dev, Unity, C#\", experience: \"3 Years\", degree: \"BS in CS\", email: \"fahad.m@example.com\" },\n  { name: \"Saba Qamar\", skills: \"Customer Support, CRM\", experience: \"2 Years\", degree: \"BA\", email: \"saba.q@example.com\" }\n];\n\n// Returning the data in n8n format\nreturn candidates.map(c => {\n  return { json: c };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -272,
+        960
+      ],
+      "id": "a878e1d5-6c69-4f6b-9b99-d04f08eb7d02",
+      "name": "Candidate_Profile_Parser"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6474c36c-313b-41b9-8ac6-5285bfec8f3a",
+              "name": "market_analysis",
+              "value": "={{ $('Job_Market_Data_Source').item.json.choices[0].message.content }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        336,
+        400
+      ],
+      "id": "21e142cc-189d-4e5f-ab2a-852b346e5098",
+      "name": "Data_Structurer"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b4cae4ad-3fd4-4087-9244-06c784453717",
+              "leftValue": "={{ $node[\"Job_Market_Data_Source\"].json.choices[0].message.content }}",
+              "rightValue": "Python",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        608,
+        400
+      ],
+      "id": "546fb283-e61b-407f-bf07-b7b6b4259929",
+      "name": "Shortlisting_Logic-Gate"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1312,
+        432
+      ],
+      "id": "3d9255f8-ea92-44d6-bef4-e8e9b5cbd425",
+      "name": "Data_pipeline_Integrator"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "15ALch2ReRfCQh1OY0MY2BdW7B-9mTIdQm-NzXPzDbsE",
+          "mode": "list",
+          "cachedResultName": "Shortlisted_Candidates_Hiba",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15ALch2ReRfCQh1OY0MY2BdW7B-9mTIdQm-NzXPzDbsE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1960085352,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15ALch2ReRfCQh1OY0MY2BdW7B-9mTIdQm-NzXPzDbsE/edit#gid=1960085352"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $('Candidate_Profile_Parser').item.json.name }}",
+            "Experience": "={{ $('Candidate_Profile_Parser').item.json.experience }}",
+            "Skills": "={{ $('Candidate_Profile_Parser').item.json.skills }}",
+            "analysis": "={{ $('Data_Structurer').item.json.analysis }}",
+            "Market Analysis": "={{ $json.market_analysis }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Skills",
+              "displayName": "Skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Experience",
+              "displayName": "Experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Market Analysis",
+              "displayName": "Market Analysis",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "analysis",
+              "displayName": "analysis",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "market_analysis",
+              "displayName": "market_analysis",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1664,
+        432
+      ],
+      "id": "7336299c-0c2f-4ee3-b2df-55b45963d9dc",
+      "name": "Googlsheet_DB_Syncs",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "y6ibpROLx1TQTamP",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "c.hibaamir16@gmail.com",
+        "subject": "=Shortlist Update[{{ $('Data Cleaner').item.json.name }}]",
+        "emailType": "text",
+        "message": "=Hi, \n\nA new candidate has been processed by the AI system.\n\nCandidate Name: {{ $('Data Cleaner').item.json.name }}\nMarket Analysis: {{ $('Data Cleaner').item.json.analysis }}\n\nRegards,\nAI Automation Agent",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1968,
+        432
+      ],
+      "id": "d4627eac-e668-4af0-9717-f4890478c3da",
+      "name": "StakeHolder_Notification System",
+      "webhookId": "7ef01454-21bf-447e-83e3-004902b5695c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "noL3f02m2kMXvfQw",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# **Data Intake and Parsing:**\n##  Automated ingestion of candidate Profile and real time market data retrieval via API\n",
+        "height": 256,
+        "width": 320,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -224,
+        -32
+      ],
+      "typeVersion": 1,
+      "id": "6838195c-358d-4b25-a407-b1de1523a37b",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "# **AI-Intelligence Layer**:\n\n## Generative AILlama-3 analyzes candidates skill against current market trends to provide deep insight",
+        "height": 192,
+        "width": 496,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -112,
+        1168
+      ],
+      "typeVersion": 1,
+      "id": "bd6716f4-3a9c-40a3-8db4-c68e3ade9ca7",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "# **Multi-Channel Synchronization:**\n\n## Finalizing Pipeline nby updating the centralized  database and triggering automated email notification",
+        "height": 288,
+        "width": 304,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1232,
+        64
+      ],
+      "typeVersion": 1,
+      "id": "377bf818-b298-4ba2-98c4-048cd5496917",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "# **Decisison Logic Gateway:**\n\n## Dynamic filtering based on  AI-generated scores.Segregates candidates into Shortlisted vs. Rejected pipelines\n",
+        "height": 336,
+        "width": 304,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        480,
+        592
+      ],
+      "typeVersion": 1,
+      "id": "2170fa4d-ec60-4ee8-a60b-dde27cb8bf62",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Evaluate the following candidate skills: {{ $json.skills }}. Provide a brief 2-line market analysis including average salary range in Pakistan and top 2 missing skills for this role.\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        0,
+        960
+      ],
+      "id": "a7867342-0c8a-4a61-8e2e-61441834fb91",
+      "name": "Market Research Agent",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "NAbpadnHJTYP07St",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. AI ka raw content uthayen\nconst rawContent = $node[\"Market Research Agent\"].json.choices[0].message.content;\n\n// 2. Extra markdown ya ```json symbols saaf karein\nlet cleanText = rawContent.replace(/```json|```/g, \"\").trim();\n\nlet finalAnalysis = \"\";\nlet score = \"N/A\";\n\ntry {\n  // 3. Koshish karein ke agar JSON hai toh parse ho jaye\n  const data = JSON.parse(cleanText);\n  finalAnalysis = data.analysis || data.market_analysis || cleanText;\n  score = data.score || \"N/A\";\n} catch (e) {\n  // 4. Agar JSON nahi hai (sirf plain text hai), toh text ko clean karein\n  finalAnalysis = cleanText.replace(/[\\{\\}\\[\\]\"']/g, \"\").trim();\n}\n\n// 5. Candidate ki basic info dusre node se uthayen\nconst candidate = $node[\"Candidate_Profile_Parser\"].json;\n\nreturn {\n  name: candidate.name || \"Unknown\",\n  email: candidate.email || \"N/A\",\n  experience: candidate.experience || \"N/A\",\n  skills: candidate.skills || \"N/A\",\n  analysis: finalAnalysis,\n  score: score\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        960
+      ],
+      "id": "2816c273-f976-46f4-9280-1f7155a352b0",
+      "name": "Data Cleaner"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "15ALch2ReRfCQh1OY0MY2BdW7B-9mTIdQm-NzXPzDbsE",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1960085352,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15ALch2ReRfCQh1OY0MY2BdW7B-9mTIdQm-NzXPzDbsE/edit#gid=1960085352"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Skills",
+              "displayName": "Skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Experience",
+              "displayName": "Experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Market Analysis",
+              "displayName": "Market Analysis",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "analysis",
+              "displayName": "analysis",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "market_analysis",
+              "displayName": "market_analysis",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        912,
+        96
+      ],
+      "id": "591bf6d5-d700-4ab6-84a5-38fd67b27391",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "y6ibpROLx1TQTamP",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "\n# Email is sended\n",
+        "height": 144,
+        "width": 150,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2144,
+        416
+      ],
+      "typeVersion": 1,
+      "id": "928f7b73-027b-4edf-bd02-64cb5ac8ff28",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "#  **AI-Powered Talent Scout (HR Automation)**\n",
+        "height": 80,
+        "width": 768
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        480,
+        -176
+      ],
+      "typeVersion": 1,
+      "id": "8c845d3d-9ffa-4ef1-adec-6eb2d2c300e7",
+      "name": "Sticky Note5"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Data_pipeline_Integrator",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Job_Market_Data_Source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Job_Market_Data_Source": {
+      "main": [
+        [
+          {
+            "node": "Candidate_Profile_Parser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Candidate_Profile_Parser": {
+      "main": [
+        [
+          {
+            "node": "Market Research Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data_Structurer": {
+      "main": [
+        [
+          {
+            "node": "Shortlisting_Logic-Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shortlisting_Logic-Gate": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data_pipeline_Integrator": {
+      "main": [
+        [
+          {
+            "node": "Googlsheet_DB_Syncs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Googlsheet_DB_Syncs": {
+      "main": [
+        [
+          {
+            "node": "StakeHolder_Notification System",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Market Research Agent": {
+      "main": [
+        [
+          {
+            "node": "Data Cleaner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data Cleaner": {
+      "main": [
+        [
+          {
+            "node": "Data_Structurer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Data_pipeline_Integrator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c6093efd-7b9c-4eb8-a733-cd73a3223fc4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "95efc87f34c1b1b8d5445774f6a4f5238bbdddca506d35f1bdef6c1cac018800"
+  },
+  "id": "1soelWuPTZwafiza",
+  "tags": []
+}
